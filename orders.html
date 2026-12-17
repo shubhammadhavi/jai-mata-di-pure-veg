@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Order screen · Jai Mata Di</title>
+<meta name="claude:search" content="Restaurant counter screen for incoming online food orders. New orders ring loudly and flash red until staff accept them with a delivery time, then move through preparing, out for delivery and delivered.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F4F4F6;--ink:#1C1C1C;--ink2:#3E3E3E;--muted:#717171;--line:#E6E6E9;--field:#D6D6D6;
+  --brand:#E8650A;--brand-d:#B54D04;--brand-l:#FFF2E8;--green:#1A8A44;--green-l:#EAF7EF;--red:#D32F2F;--red-l:#FDEDED;--blue:#1E5BB8;--blue-l:#EAF1FC;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+
+/* start gate */
+.gate{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.gate-card{background:#fff;border-radius:22px;padding:28px 24px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.gate-card h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.gate-card p{color:var(--muted);margin-top:6px}
+.gate-card ul{margin:16px 0 18px 18px;color:var(--ink2);font-size:14px;display:grid;gap:6px}
+.gate-card label{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.gate-card input{width:100%;height:48px;border:1px solid var(--field);border-radius:12px;padding:0 12px;margin-top:4px;font-size:16px}
+.big{width:100%;height:58px;border-radius:14px;background:var(--green);color:#fff;font-weight:800;font-size:17px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.err{color:var(--red);font-weight:600;font-size:14px;margin-top:10px}
+.demo{display:inline-block;background:#FFF5D6;color:#7A5A00;border-radius:8px;padding:3px 9px;font-weight:700;font-size:12px;margin-top:12px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h1{font-size:18px;font-weight:800;margin-right:auto;display:flex;align-items:center;gap:10px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green);background:var(--green-l);padding:3px 10px;border-radius:99px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+.live.off{color:var(--red);background:var(--red-l)}.live.off i{background:var(--red)}
+@keyframes blink{50%{opacity:.3}}
+.tbtn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--field);background:#fff;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.tbtn.muted{background:var(--red-l);border-color:#F2B8B8;color:var(--red)}
+.tabs{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;max-width:1400px;margin:0 auto}
+.tab{flex:none;height:42px;padding:0 16px;border-radius:12px;font-weight:700;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.tab b{min-width:24px;height:24px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:13px;padding:0 6px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on b{background:rgba(255,255,255,.2)}
+.tab.hot b{background:var(--red);color:#fff;animation:blink 1s infinite}
+.list{padding:14px 16px 40px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));max-width:1400px;margin:0 auto;align-items:start}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 10px;font-size:15px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+/* order card */
+.card{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+.card.new{border:2px solid var(--red);box-shadow:0 0 0 4px rgba(211,47,47,.12);animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px rgba(211,47,47,.18)}}
+.c-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);gap:10px}
+.c-head .code{font-weight:800;font-size:17px}
+.c-head small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.c-amt{text-align:right;font-weight:800;font-size:19px}
+.c-amt small{font-size:12px}
+.chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.02em}
+.chip.paid{background:var(--green-l);color:var(--green)}
+.chip.unpaid{background:#FFF5D6;color:#7A5A00}
+.c-body{padding:12px 14px;display:grid;gap:10px}
+.items{display:grid;gap:4px}
+.items div{display:flex;gap:10px;font-size:16px;font-weight:600}
+.items b{min-width:30px;height:26px;border-radius:7px;background:var(--brand-l);color:var(--brand-d);display:grid;place-items:center;font-size:14px}
+.flag{background:var(--red-l);color:var(--red);font-weight:800;border-radius:9px;padding:7px 10px;font-size:14px}
+.notes{background:#FFF8E1;border-radius:9px;padding:7px 10px;font-size:14px}
+.cust{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink2);display:grid;gap:2px}
+.cust b{color:var(--ink);font-size:15px}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lk{height:34px;padding:0 11px;border-radius:9px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.lk.wa{color:var(--green)}
+.c-act{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.eta-label{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.etas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{height:50px;border-radius:12px;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.go{background:var(--green);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.line{border:1px solid var(--field);background:#fff;color:var(--ink2);height:42px;font-size:14px}
+.btn.no{color:var(--red);height:40px;font-size:14px}
+.reasons{display:grid;gap:6px}
+.reasons .btn{height:42px;font-size:14px;background:var(--red-l);color:var(--red)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status-line{font-weight:700;font-size:14px;color:var(--muted)}
+
+/* alert overlay */
+.alert{position:fixed;inset:0;z-index:50;background:rgba(211,47,47,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;animation:flash 1s steps(2) infinite}
+@keyframes flash{50%{background:rgba(160,20,20,.96)}}
+.alert .bell{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;animation:ring .5s ease-in-out infinite}
+@keyframes ring{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.alert h2{font-size:clamp(36px,7vw,72px);font-weight:800;letter-spacing:-.02em;margin-top:18px;line-height:1}
+.alert p{font-size:clamp(18px,2.6vw,26px);font-weight:600;margin-top:12px;opacity:.95}
+.alert span{margin-top:26px;background:#fff;color:var(--red);font-weight:800;font-size:18px;padding:14px 26px;border-radius:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1C1C1C;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){.list{grid-template-columns:1fr}.bar h1 span.nm{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Start screen: one tap is needed so the browser allows sound -->
+<section class="gate" id="gate">
+  <div class="gate-card">
+    <h1>Order screen</h1>
+    <p id="gateSub">New orders ring loudly here until someone accepts them.</p>
+    <ul>
+      <li>Keep this page open and on screen at the counter.</li>
+      <li>Turn the computer or phone volume up (a speaker helps).</li>
+      <li>Keep the device plugged in. Don't let it sleep.</li>
+    </ul>
+    <div id="login" hidden>
+      <label>Staff email<input id="email" type="email" autocomplete="username"></label>
+      <label>Password<input id="pass" type="password" autocomplete="current-password"></label>
+    </div>
+    <button class="big" id="startBtn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      Start taking orders
+    </button>
+    <div class="err" id="gateErr" hidden></div>
+    <div id="demoNote" hidden><span class="demo">Demo mode: shows orders placed from this same browser</span><p><a href="index.html" style="color:var(--brand-d);font-weight:700">← Back to the customer website</a></p></div>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header class="bar">
+    <h1><span class="nm" id="rName"></span><span class="live" id="live"><i></i>Live</span></h1>
+    <a class="tbtn" id="menuLink" href="index.html" hidden>Customer site</a>
+    <button class="tbtn" id="testOrder" hidden>+ Test order</button>
+    <button class="tbtn" id="testSound">Test sound</button>
+    <button class="tbtn" id="muteBtn"></button>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="list" id="list"></main>
+</section>
+
+<div class="alert" id="alert" hidden>
+  <div class="bell"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+  <h2>NEW ORDER</h2>
+  <p id="alertText"></p>
+  <span>Tap to see the order</span>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { CONFIG } from "./config.js";
+import * as B from "./backend.js";
+
+const $ = s => document.querySelector(s);
+const rs = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clock = ms => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+const ago = ms => { const m = Math.floor((Date.now() - ms) / 60e3); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h ago"; };
+const PAY = { upi_cod: "UPI on delivery", cash: "Cash on delivery", prepaid: "Paid online (UPI)" };
+const TABS = [["new", "New"], ["accepted", "Preparing"], ["out", "Out for delivery"], ["done", "Done"]];
+const inTab = (o, t) => t === "done" ? (o.status === "delivered" || o.status === "rejected") : o.status === t;
+
+let orders = [], tab = "new", muted = false, seen = null, alertDismissed = true, rejecting = null;
+$("#rName").textContent = CONFIG.name;
+
+/* ---------- sound: loud two-tone ring, generated (no audio file needed) ---------- */
+let ac;
+function unlockAudio() { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }
+function ring() {
+  if (!ac) return;
+  const t0 = ac.currentTime;
+  for (let k = 0; k < 6; k++) {
+    const t = t0 + k * 0.18, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = k % 2 ? 1320 : 990;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.17);
+  }
+}
+const hasNew = () => orders.some(o => o.status === "new");
+setInterval(() => {
+  if (hasNew() && !muted) ring();
+  document.title = hasNew() && Math.floor(Date.now() / 1000) % 2 ? "🔔 NEW ORDER" : "Order screen · " + CONFIG.name;
+}, 2000);
+
+/* keep the screen awake while this page is open */
+let wake;
+async function keepAwake() { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("#app").hidden) keepAwake(); });
+
+/* pop-up notification, so it shows even when the browser is behind other windows */
+function notify(o) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification(`New order ${o.code}: ${rs(o.total)}`, { body: `${o.items.map(i => i.qty + "× " + i.name).join(", ")}\n${o.area}`, requireInteraction: true, tag: o.id });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch {}
+}
+
+/* ---------- start ---------- */
+async function boot() {
+  if (!B.LIVE) { $("#demoNote").hidden = false; return; }
+  $("#startBtn").disabled = true;
+  const u = await B.staffUser().catch(() => null);
+  $("#startBtn").disabled = false;
+  if (!u) $("#login").hidden = false;
+}
+$("#startBtn").onclick = async () => {
+  unlockAudio();
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  $("#gateErr").hidden = true;
+  if (B.LIVE && !$("#login").hidden) {
+    try { await B.staffSignIn($("#email").value.trim(), $("#pass").value); }
+    catch (e) { $("#gateErr").textContent = "Sign-in failed. Check email and password."; $("#gateErr").hidden = false; return; }
+  }
+  $("#gate").hidden = true; $("#app").hidden = false;
+  $("#testOrder").hidden = B.LIVE; $("#menuLink").hidden = B.LIVE;
+  keepAwake(); renderMute();
+  B.watchOrders(onOrders, err => { console.error(err); $("#live").className = "live off"; $("#live").lastChild.textContent = "Offline"; toast("Connection problem. Check internet."); });
+};
+
+function onOrders(list) {
+  list.sort((a, b) => b.ts - a.ts);
+  // on first load, any order still waiting counts as fresh, so it alerts too
+  const fresh = list.filter(o => o.status === "new" && !(seen && seen.has(o.id)));
+  seen = new Set(list.map(o => o.id));
+  orders = list;
+  $("#live").className = "live"; $("#live").lastChild.textContent = "Live";
+  if (fresh.length) {
+    alertDismissed = false;
+    fresh.forEach(notify);
+    if (!muted) ring();
+    tab = "new";
+  }
+  render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  const nNew = orders.filter(o => o.status === "new");
+  $("#tabs").innerHTML = TABS.map(([k, l]) => {
+    const n = orders.filter(o => inTab(o, k)).length;
+    return `<button class="tab${k === tab ? " on" : ""}${k === "new" && n ? " hot" : ""}" data-tab="${k}">${l}<b>${n}</b></button>`;
+  }).join("");
+  const list = orders.filter(o => inTab(o, tab));
+  if (tab === "new") list.sort((a, b) => a.ts - b.ts);   // oldest waiting first
+  $("#list").innerHTML = list.length ? list.map(card).join("")
+    : `<div class="empty"><b>${tab === "new" ? "No new orders" : "Nothing here"}</b>${tab === "new" ? "This screen will ring when an order comes in." : ""}</div>`;
+  const show = nNew.length && !alertDismissed;
+  $("#alert").hidden = !show;
+  if (show) $("#alertText").textContent = nNew.length > 1 ? `${nNew.length} orders waiting` : `${rs(nNew[0].total)} · ${nNew[0].area.split(" (")[0]} · ${nNew[0].items.reduce((s, i) => s + i.qty, 0)} items`;
+}
+
+function card(o) {
+  const st = o.status, waPhone = "91" + o.phone;
+  const map = o.loc ? `https://maps.google.com/?q=${o.loc.lat},${o.loc.lng}` : null;
+  const msgAccepted = `Namaste ${o.name}, your order ${o.code} (${rs(o.total)}) from ${CONFIG.name} is confirmed. It will reach you in about ${o.eta || 30} minutes. Thank you!`;
+  let act = "";
+  if (st === "new") {
+    act = rejecting === o.id ? `
+      <div class="eta-label">Reason for not accepting</div>
+      <div class="reasons">
+        ${["Item not available right now", "Too far, outside our delivery area", "Restaurant closed / too busy"].map(r => `<button class="btn" data-reject="${o.id}" data-reason="${esc(r)}">${r}</button>`).join("")}
+        <button class="btn line" data-reject-cancel>Back</button>
+      </div>` : `
+      <div class="eta-label">Accept · food reaches customer in</div>
+      <div class="etas">${[20, 30, 45].map(m => `<button class="btn go" data-accept="${o.id}" data-eta="${m}">${m} min</button>`).join("")}</div>
+      <button class="btn no" data-reject-start="${o.id}">Can't accept this order</button>`;
+  } else if (st === "accepted") {
+    act = `<div class="status-line">Accepted ${clock(o.acceptedAt)} · deliver by ${clock(o.acceptedAt + o.eta * 60e3)}</div>
+      <button class="btn blue" data-set="${o.id}" data-status="out">Send out for delivery</button>`;
+  } else if (st === "out") {
+    act = `<div class="status-line">Deliver by ${clock(o.acceptedAt + o.eta * 60e3)}</div>
+      <div class="row2"><button class="btn go" data-set="${o.id}" data-status="delivered">Delivered</button>
+      <button class="btn line" data-paid="${o.id}">${o.paid ? "Mark unpaid" : "Mark paid"}</button></div>`;
+  } else {
+    act = `<div class="status-line">${st === "rejected" ? "Not accepted: " + esc(o.reason || "") : "Delivered" + (o.doneAt ? " at " + clock(o.doneAt) : "")}</div>
+      ${st === "delivered" ? `<button class="btn line" data-paid="${o.id}">${o.paid ? "Paid ✓ (tap to undo)" : "Mark paid"}</button>` : ""}`;
+  }
+  return `<article class="card ${st === "new" ? "new" : ""}">
+    <div class="c-head">
+      <div><div class="code">${esc(o.code)}</div><small>${clock(o.ts)} · ${ago(o.ts)}</small></div>
+      <div class="c-amt">${rs(o.total)}<br><small><span class="chip ${o.paid ? "paid" : "unpaid"}">${o.paid ? "PAID" : esc(PAY[o.pay] || o.pay).toUpperCase()}</span></small></div>
+    </div>
+    <div class="c-body">
+      ${o.jain ? '<div class="flag">JAIN: no onion, no garlic</div>' : ""}
+      <div class="items">${o.items.map(i => `<div><b>${i.qty}×</b><span>${esc(i.name)}</span></div>`).join("")}</div>
+      ${o.notes ? `<div class="notes"><b>Note:</b> ${esc(o.notes)}</div>` : ""}
+      <div class="cust">
+        <b>${esc(o.name)} · ${esc(o.phone)}</b>
+        <span>${esc(o.addr)}${o.landmark ? ", near " + esc(o.landmark) : ""}</span>
+        <span>${esc(o.area)}${o.loc ? ` · ${o.loc.km} km away` : ""}${o.fee ? ` · delivery ${rs(o.fee)}` : ""}</span>
+        <div class="links">
+          <a class="lk" href="tel:+${waPhone}">Call</a>
+          <a class="lk wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${encodeURIComponent(st === "new" ? `Namaste ${o.name}, about your order ${o.code}: ` : msgAccepted)}">WhatsApp</a>
+          ${map ? `<a class="lk" target="_blank" rel="noopener" href="${map}">Map pin</a>
+          <a class="lk wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${o.code} · ${o.name} ${o.phone}\n${o.addr}${o.landmark ? ", " + o.landmark : ""}\n${map}\nCollect: ${o.paid || o.pay === "prepaid" ? "nothing (paid)" : rs(o.total) + " " + (o.pay === "cash" ? "cash" : "UPI")}`)}">Send to delivery boy</a>` : ""}
+        </div>
+      </div>
+    </div>
+    <div class="c-act">${act}</div>
+  </article>`;
+}
+
+/* ---------- actions ---------- */
+async function update(id, patch, msg) {
+  try { await B.updateOrder(id, patch); if (msg) toast(msg); }
+  catch (e) { console.error(e); toast("Couldn't save. Check internet and try again."); }
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-accept],[data-reject-start],[data-reject],[data-reject-cancel],[data-set],[data-paid]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { tab = d.tab; render(); }
+  else if (d.accept) { update(d.accept, { status: "accepted", eta: +d.eta, acceptedAt: Date.now() }, "Accepted. Customer can see it now."); }
+  else if (d.rejectStart) { rejecting = d.rejectStart; render(); }
+  else if ("rejectCancel" in d) { rejecting = null; render(); }
+  else if (d.reject) { rejecting = null; update(d.reject, { status: "rejected", reason: d.reason }, "Order declined. Customer has been told."); }
+  else if (d.set) { update(d.set, { status: d.status, ...(d.status === "delivered" ? { doneAt: Date.now() } : {}) }); }
+  else if (d.paid) { const o = orders.find(x => x.id === d.paid); update(d.paid, { paid: !o.paid }); }
+});
+$("#alert").onclick = () => { alertDismissed = true; tab = "new"; render(); scrollTo({ top: 0 }); };
+function renderMute() { $("#muteBtn").textContent = muted ? "Sound OFF" : "Sound ON"; $("#muteBtn").classList.toggle("muted", muted); }
+$("#muteBtn").onclick = () => { muted = !muted; renderMute(); if (muted) toast("Sound is off. New orders will NOT ring."); };
+$("#testSound").onclick = () => { unlockAudio(); ring(); };
+$("#testOrder").onclick = () => {
+  const items = [{ id: "m1", name: "Paneer Butter Masala", price: 220, qty: 1 }, { id: "b2", name: "Butter Roti", price: 25, qty: 4 }, { id: "r1", name: "Jeera Rice", price: 120, qty: 1 }];
+  const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+  B.createOrder({ code: "JMD-" + String(Date.now()).slice(-4), items, sub, fee: 0, total: sub, jain: false, notes: "Less spicy",
+    name: "Test Customer", phone: "9876543210", area: "Taloja Phase 1", addr: "B-204, Sai Krupa CHS, Sector 10", landmark: "Near D-Mart",
+    pay: "upi_cod", paid: false, loc: { lat: 19.0702, lng: 73.1121, km: 0.9, acc: 20 } });
+};
+setInterval(() => { if (!$("#app").hidden) render(); }, 30000);
+
+let tt;
+function toast(s) { const el = $("#toast"); el.textContent = s; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
+
+boot();
+</script>
+</body>
+</html>
